@@ -1,6 +1,10 @@
 # Alienware Aurora R10 AMD | TPM Community Fix for Anti-Cheat & Secure Boot
 
-A field guide for the **Aurora R10 Ryzen Edition**. Two separate fixes were tested on one Ryzen 9 5900X running Windows 11. Start with the check that matches your symptoms.
+You finally have time for a few matches, but the anti-cheat stops you before you even reach the lobby. You check Windows and both TPM 2.0 and Secure Boot are already on. So what’s missing?
+
+On my **Alienware Aurora R10 Ryzen Edition**, Windows said the TPM was ready, but the firmware still had a known issue with attestation. That’s the check some games use to verify your PC’s security settings. I also ran into a separate Secure Boot certificate warning, so I’ve documented both fixes here.
+
+**Start with the exact error your game shows.** Use the table below to find the right [checks](#preflight) before touching the BIOS. If you’re here for a TPM error, you can skip the certificate steps unless Windows also shows that specific warning.
 
 | Symptom | Check first | Action |
 | --- | --- | --- |
