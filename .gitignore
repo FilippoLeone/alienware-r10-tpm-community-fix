@@ -1,0 +1,11 @@
+*.exe
+*.zip
+*.esl
+*.bin
+*.rom
+*.crt
+*.der
+*.key
+*.log
+*.pfx
+SecureBoot_Backup*/
