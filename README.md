@@ -13,7 +13,7 @@ On my **Alienware Aurora R10 Ryzen Edition**, Windows said the TPM was ready, bu
 | Secure Boot off, missing PK, Audit Mode or an IOMMU error | Different failure mode | Stop here. These steps do not address it. |
 
 > [!WARNING]
-> Advanced users only. A failed flash can leave the board unbootable. Clearing fTPM can permanently remove access to encrypted data, credentials and keys. Read the recovery checklist before changing anything. This independent guide covers one hardware configuration. Do not extrapolate to the R14, Intel models or other R10 board revisions.
+> Firmware changes require experience. A failed flash can leave the board unbootable. Clearing fTPM can permanently remove access to encrypted data, credentials and keys. Read the recovery checklist before changing anything. This independent guide covers one hardware configuration. Do not extrapolate to the R14, Intel models or other R10 board revisions.
 
 ## Tested results
 
@@ -29,6 +29,9 @@ On my **Alienware Aurora R10 Ryzen Edition**, Windows said the TPM was ready, bu
 These are local measurements. Database size varies by machine. Windows reported TPM readiness even before the fix. No game-specific attestation pass or final Windows Security screenshot was recorded.
 
 ## Preflight
+
+> [!TIP]
+> **New to BIOS settings?** I recommend using an AI assistant to help you interpret the checks and compare your screen with the photos below. Try asking, "Which section applies to my results, and what should I verify before changing anything?" Hide service tags and never share recovery keys. Check the answer against the linked vendor documentation. If the prompts differ or you are unsure how to recover your data, stop and get hands-on help before proceeding.
 
 Use **Windows PowerShell as Administrator**. Read the scripts before running them from the repository folder. If local policy blocks a script, inspect its contents and use the read-only commands directly.
 
@@ -72,8 +75,17 @@ Get-AuthenticodeSignature .\Alienware_Aurora_Ryzen_Edition_98.10.0.exe
 
 ### What happened on the test machine
 
+![Security tab with Firmware TPM enabled](docs/images/firmware-tpm.webp)
+
+Check Firmware TPM under Security. If it is already enabled, leave it alone.
+
 1. The verified model started on 2.10.0. The Windows updater went directly to 98.10.0 without a downgrade. Follow the instructions supplied with your approved package. Close apps and do not interrupt power or automatic restarts.
 2. On the AMD prompt about changed fTPM NV structure, **N** preserved the old record and Windows booted with TPM unavailable. If uncertain, preserve the record and review your recovery options. Do not clear the TPM as routine troubleshooting.
+
+   ![AMD fTPM warning with Y to reset and N to preserve the previous record](docs/images/ftpm-reset.webp)
+
+   Read the warning before pressing a key. The reset can destroy access to encrypted data.
+
 3. After confirming the OS drive was fully decrypted and credentials were recoverable, **Y** at the next identical prompt reset fTPM. This destroys the old TPM keys. Never assume another machine has the same encryption state.
 4. Back in Windows, run `.\Check-R10.ps1`. Verify BIOS, TPM version, initialization, attestation readiness and Secure Boot. Test the actual anti-cheat. If the TPM is already working, do not reset it again.
 
@@ -107,8 +119,23 @@ if ($cert.Thumbprint -ne '459AB6FB5E284D272D5E3E6ABC8ED663829D632B' -or
 This is a manual workaround observed on BIOS 98.10.0. It changes the firmware trust store. **Never use Replace, Delete, Reset all Keys or factory defaults.** Leave PK, db and dbx alone.
 
 1. With the USB connected, restart and press F2. Open **Security > Expert Key Management**. Leave Secure Boot enabled and in Deployed Mode.
+
+   ![Secure Boot enabled in Deployed Mode with Custom Mode initially disabled](docs/images/secure-boot-mode.webp)
+
+   Starting state on the test R10, before enabling Custom Mode.
+
 2. Enable **Custom Mode**. Select **KEK > Append from File**. If the options differ, stop.
+
+   ![KEK menu showing Save, Replace, Append and Delete](docs/images/kek-append.webp)
+
+   Choose **Append from File**. The first entry is highlighted in this photo.
+
 3. At the specific prompt asking whether to load the **factory default KEK**, select **No** to browse external media. Yes selects the factory key.
+
+   ![Append from File dialog with Yes for factory defaults and No for external media](docs/images/kek-external-media.webp)
+
+   Choose **No** here for the USB drive. The highlighted **Yes** loads the factory key.
+
 4. Choose the FAT32 USB partition, avoiding the internal NVMe and any UEFI_NTFS helper partition. Select the verified certificate. If asked, use **Public Key Certificate / X.509 DER**.
 5. Confirm only the intended KEK append. After success, save and exit. Avoid toggling Custom Mode back as a cleanup step. Some Dell firmware restores defaults when leaving it. Never repeat the import just because Windows still shows a warning.
 
